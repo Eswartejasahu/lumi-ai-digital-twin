@@ -9,6 +9,7 @@
 <meta name="description" content="ChatGPT knows everything about the internet. LUMI knows everything about YOU. A RAG-based AI personal digital twin by Savukari Eswar Teja."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root{
  --bg:#06080d; --bg2:#0b0e16; --panel:#10141f; --panel2:#141a29;
@@ -143,6 +144,59 @@ h2 .hl{color:var(--gold)} h2 .hlt{color:var(--teal)}
 .ask-row input:focus{border-color:var(--gold)}
 .ask-row input::placeholder{color:var(--dim)}
 
+/* upload + voice */
+.twin-tools{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;padding:20px 22px;border-bottom:1px solid var(--line);background:radial-gradient(520px 220px at 12% 0%,rgba(62,230,196,.09),transparent 65%),radial-gradient(460px 220px at 92% 0%,rgba(255,201,77,.1),transparent 65%)}
+.tool-card{border:1px solid var(--line2);border-radius:18px;padding:18px;background:rgba(255,255,255,.03)}
+.tool-card h4{margin:0 0 4px;font-size:16px;font-family:"Bricolage Grotesque"}
+.tool-card>p{font-size:13.5px;color:var(--mut);margin-bottom:14px}
+.dropzone{border:2px dashed rgba(62,230,196,.45);border-radius:16px;padding:22px 18px;text-align:center;background:rgba(62,230,196,.045);transition:.2s;cursor:pointer}
+.dropzone:hover,.dropzone.drag{border-color:var(--teal);background:rgba(62,230,196,.12);transform:translateY(-1px)}
+.dropzone .dz-icon{font-size:34px;line-height:1;display:block;margin-bottom:8px}
+.dropzone b{display:block;font-size:16px}
+.dropzone small{color:var(--dim);font-weight:600}
+.dropzone .btn{margin-top:14px;padding:10px 20px}
+.upload-status{font-size:13.5px;font-weight:700;color:var(--teal);margin-top:12px;min-height:20px}
+.upload-status.err{color:var(--rose)}
+.up-list{display:grid;gap:9px;margin-top:6px}
+.up-doc{display:flex;align-items:center;gap:11px;border:1px solid rgba(62,230,196,.35);background:rgba(62,230,196,.06);border-radius:13px;padding:10px 12px}
+.up-doc .di{width:34px;height:34px;flex:none;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.07);font-size:16px}
+.up-doc b{font-size:13.5px;display:block;line-height:1.3;word-break:break-word}
+.up-doc small{color:var(--dim);font-size:12px;font-weight:600}
+.up-doc .rm{margin-left:auto;flex:none;width:36px;height:36px;min-height:36px;border-radius:50%;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--mut);cursor:pointer;font-size:16px;line-height:1}
+.up-doc .rm:hover{color:#fff;border-color:var(--rose);background:rgba(255,122,158,.18)}
+.voice-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mic-wrap{position:relative;flex:none}
+.mic-btn{width:72px;height:72px;min-height:72px;border-radius:50%;border:1px solid rgba(255,201,77,.55);background:linear-gradient(145deg,var(--gold),var(--gold2));color:#1c1204;cursor:pointer;display:grid;place-items:center;box-shadow:0 12px 34px rgba(255,170,50,.3);transition:transform .18s}
+.mic-btn:hover{transform:translateY(-2px)}
+.mic-btn svg{width:32px;height:32px}
+.mic-btn.listening{background:linear-gradient(145deg,#ff7a9e,#ff4d6d);color:#fff;border-color:#ff7a9e}
+.mic-wrap.listening::before,.mic-wrap.listening::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(255,122,158,.65);animation:ring 1.5s ease-out infinite;pointer-events:none}
+.mic-wrap.listening::after{animation-delay:.55s}
+@keyframes ring{from{transform:scale(.92);opacity:.9}to{transform:scale(1.55);opacity:0}}
+.voice-state{font-weight:800;font-size:15px}
+.voice-state small{display:block;color:var(--dim);font-weight:600;font-size:13px;margin-top:3px;max-width:280px}
+.bars{display:none;gap:4px;align-items:flex-end;height:22px;margin-top:8px}
+.bars i{width:5px;border-radius:3px;background:var(--rose);animation:eq .7s ease-in-out infinite}
+.bars i:nth-child(2){animation-delay:.12s}.bars i:nth-child(3){animation-delay:.24s}.bars i:nth-child(4){animation-delay:.36s}.bars i:nth-child(5){animation-delay:.48s}
+@keyframes eq{0%,100%{height:7px}50%{height:22px}}
+.listening-ui .bars{display:flex}
+.toggle-row{display:flex;align-items:center;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.toggle-row b{font-size:14px}
+.toggle-row small{color:var(--dim);font-weight:600;display:block;font-size:12.5px}
+.switch{position:relative;width:56px;height:32px;flex:none;margin-left:auto}
+.switch input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:2;min-height:32px}
+.switch .track{position:absolute;inset:0;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid var(--line2);transition:.2s}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked+.track{background:var(--teal);border-color:var(--teal)}
+.switch input:checked+.track::after{transform:translateX(24px)}
+.switch input:focus-visible+.track{outline:2px solid var(--gold);outline-offset:2px}
+.mic-mini{flex:none;width:52px;height:52px;min-height:52px;border-radius:50%;border:1px solid rgba(255,201,77,.5);background:rgba(255,201,77,.1);color:var(--gold);cursor:pointer;display:grid;place-items:center}
+.mic-mini svg{width:22px;height:22px}
+.mic-mini.listening{background:#ff4d6d;color:#fff;border-color:#ff4d6d;animation:pulse 1.1s infinite}
+.msg mark{background:rgba(255,201,77,.35);color:inherit;padding:0 3px;border-radius:4px}
+@media(max-width:960px){.twin-tools{grid-template-columns:1fr}}
+@media(max-width:640px){.twin-tools{padding:16px}.ask-row{flex-direction:row!important;flex-wrap:wrap}.ask-row input{flex:1 1 100%}.ask-row .btn{flex:1}}
+
 /* handwriting */
 .hw-grid{display:grid;grid-template-columns:340px 1fr}
 .hw-controls{padding:26px;border-right:1px solid var(--line)}
@@ -229,6 +283,83 @@ h2 .hl{color:var(--gold)} h2 .hlt{color:var(--teal)}
 .stack{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
 .stack span{font-size:13px;font-weight:700;padding:7px 14px;border-radius:99px;border:1px solid var(--line2);color:var(--mut)}
 
+/* metrics */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:48px}
+.metric{border:1px solid var(--line);border-radius:20px;padding:28px 24px;background:linear-gradient(165deg,var(--panel2),var(--panel));transition:transform .25s,border-color .25s}
+.metric:hover{transform:translateY(-4px);border-color:rgba(255,201,77,.45)}
+.metric b{font-family:"Bricolage Grotesque";font-size:44px;line-height:1;display:block;background:linear-gradient(92deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.metric span{font-weight:800;display:block;margin-top:10px;font-size:15px}
+.metric small{color:var(--dim);font-weight:600;font-size:13px;display:block;margin-top:4px;line-height:1.5}
+/* architecture */
+.arch{margin-top:48px;border:1px solid var(--line2);border-radius:26px;padding:34px;background:radial-gradient(700px 320px at 50% -10%,rgba(139,124,255,.12),transparent 65%),linear-gradient(170deg,var(--panel2),var(--panel))}
+.arch-flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:10px}
+.arch-box{border:1px solid var(--line2);border-radius:18px;padding:20px 16px;text-align:center;background:rgba(255,255,255,.035);transition:transform .25s,border-color .25s}
+.arch-box:hover{transform:translateY(-3px);border-color:var(--ac,var(--gold))}
+.arch-box .ai{width:50px;height:50px;margin:0 auto 12px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 14%,transparent);border:1px solid color-mix(in srgb,var(--ac) 40%,transparent)}
+.arch-box .ai svg{width:25px;height:25px;stroke:var(--ac)}
+.arch-box b{font-family:"Bricolage Grotesque";font-size:16.5px;display:block;line-height:1.25}
+.arch-box small{color:var(--mut);font-size:12.5px;font-weight:600;display:block;margin-top:6px;line-height:1.5}
+.arch-arrow{align-self:center;color:var(--gold);font-size:22px;font-weight:800;animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(4px)}}
+.arch-out{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.arch-out .arch-box{padding:16px}
+.arch-note{text-align:center;color:var(--dim);font-weight:700;font-size:13.5px;margin-top:20px}
+/* features grid */
+.features{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:48px}
+.feature{border:1px solid var(--line);border-radius:20px;padding:26px 22px;background:linear-gradient(165deg,var(--panel2),var(--panel));transition:transform .25s,border-color .25s}
+.feature:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--ac) 55%,transparent)}
+.feature .fi{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;margin-bottom:16px;background:color-mix(in srgb,var(--ac) 14%,transparent);border:1px solid color-mix(in srgb,var(--ac) 38%,transparent)}
+.feature .fi svg{width:26px;height:26px;stroke:var(--ac)}
+.feature h3{font-size:18px;margin-bottom:8px}
+.feature p{color:var(--mut);font-size:14px;line-height:1.6}
+.feature .live{display:inline-block;margin-top:14px;font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--teal);background:rgba(62,230,196,.1);border:1px solid rgba(62,230,196,.3);padding:3px 10px;border-radius:99px}
+/* demo flow */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:48px;counter-reset:flow}
+.flow-step{position:relative;border:1px solid var(--line);border-radius:20px;padding:30px 24px 26px;background:rgba(255,255,255,.025);transition:transform .25s,border-color .25s}
+.flow-step:hover{transform:translateY(-4px);border-color:rgba(62,230,196,.45)}
+.flow-step .fn{font-family:"Bricolage Grotesque";font-size:15px;font-weight:800;color:#1c1204;background:linear-gradient(135deg,var(--gold),var(--gold2));width:38px;height:38px;border-radius:50%;display:grid;place-items:center;margin-bottom:16px}
+.flow-step h3{font-size:19px;margin-bottom:8px}
+.flow-step p{color:var(--mut);font-size:14.5px}
+.flow-step:not(:last-child)::after{content:"→";position:absolute;right:-17px;top:44px;color:var(--teal);font-weight:800;font-size:20px;z-index:2}
+/* roadmap */
+.roadmap{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.road{border:1px solid var(--line);border-radius:22px;padding:28px;background:linear-gradient(165deg,var(--panel2),var(--panel))}
+.road .rtag{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ac)}
+.road h3{font-size:23px;margin:10px 0 18px}
+.road ul{list-style:none;margin:0;padding:0;display:grid;gap:13px}
+.road li{display:flex;gap:11px;color:var(--mut);font-size:14.5px;line-height:1.55}
+.road li::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--ac);margin-top:8px;box-shadow:0 0 10px var(--ac)}
+.road li b{color:var(--ink)}
+/* faq */
+.faq{margin-top:44px;display:grid;gap:12px;max-width:860px}
+.faq details{border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.025);overflow:hidden;transition:border-color .2s}
+.faq details[open]{border-color:rgba(255,201,77,.45)}
+.faq summary{cursor:pointer;list-style:none;padding:20px 24px;font-family:"Bricolage Grotesque";font-weight:700;font-size:17.5px;display:flex;align-items:center;gap:14px;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";margin-left:auto;color:var(--gold);font-size:26px;font-weight:800;transition:transform .25s;flex:none}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 24px 22px;color:var(--mut);font-size:15px;max-width:740px}
+.faq details p b{color:var(--ink)}
+/* made-by footer */
+.madeby{text-align:center;padding:64px 20px 10px}
+.madeby .heart{font-size:40px;display:block;animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}25%{transform:scale(1.18)}45%{transform:scale(1.05)}}
+.madeby b{font-family:"Bricolage Grotesque";font-size:clamp(26px,4.5vw,42px);font-weight:800;display:block;margin-top:14px;line-height:1.15}
+.madeby b .hl{background:linear-gradient(92deg,var(--gold),var(--gold2) 55%,var(--rose));-webkit-background-clip:text;background-clip:text;color:transparent}
+.madeby span{color:var(--dim);font-weight:700;display:block;margin-top:10px}
+@media(max-width:960px){
+ .metrics,.features{grid-template-columns:repeat(2,1fr)}
+ .flow,.roadmap{grid-template-columns:1fr 1fr}
+ .flow-step::after{display:none}
+ .arch-flow{grid-template-columns:1fr}
+ .arch-arrow{transform:rotate(90deg);justify-self:center}
+ .arch-out{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+ .metrics,.features,.flow,.roadmap{grid-template-columns:1fr}
+ .arch{padding:22px 16px}
+}
+
 /* author / footer */
 .author{margin:100px 0 0;border:1px solid rgba(255,201,77,.35);border-radius:28px;padding:52px;background:radial-gradient(600px 300px at 15% 0%,rgba(255,180,60,.14),transparent 65%),linear-gradient(165deg,var(--panel2),var(--panel));display:grid;grid-template-columns:1fr auto;gap:36px;align-items:center}
 .author h2{font-size:clamp(30px,4vw,44px)}
@@ -287,7 +418,7 @@ footer{padding:44px 0 54px;color:var(--dim);font-size:14px}
   <a class="logo" href="#top"><span class="orb"></span>LUMI</a>
   <nav>
    <a href="#why">Why LUMI</a><a href="#demo">Live Demo</a><a href="#handwriting">Handwriting</a>
-   <a href="#graph">Knowledge Graph</a><a href="#rag">How RAG Works</a><a href="#run">Run It</a>
+   <a href="#graph">Knowledge Graph</a><a href="#features">Features</a><a href="#faq">FAQ</a><a href="#run">Run It</a>
   </nav>
   <a class="btn btn-gold" href="https://github.com/Eswartejasahu/lumi-ai-digital-twin" target="_blank" rel="noopener" style="margin-left:auto">GitHub ↗</a>
  </div>
@@ -379,10 +510,48 @@ footer{padding:44px 0 54px;color:var(--dim);font-size:14px}
   <div class="reveal">
    <p class="kicker">Interactive demo</p>
    <h2>Ask LUMI. It answers from <span class="hl">your notes</span> — or says so.</h2>
-   <p class="lead">This mini-twin is loaded with a sample student's library. Ask it something and watch it cite its sources. Ask something outside the library and notice what it <b>doesn't</b> do: hallucinate.</p>
+   <p class="lead">This mini-twin starts with a sample student's library — then <b>upload your own notes</b> and it learns them instantly, or <b>tap the mic and just ask out loud.</b> Every answer cites its source; ask outside the library and notice what it <b>doesn't</b> do: hallucinate.</p>
   </div>
   <div class="demo reveal">
-   <div class="demo-bar"><span class="orb" style="width:26px;height:26px"></span><b>LUMI · Sample Student Twin</b><span class="tag">GROUNDED RAG</span><small>4 documents indexed</small></div>
+   <div class="demo-bar"><span class="orb" style="width:26px;height:26px"></span><b>LUMI · Your Digital Twin</b><span class="tag">📁 FILE UPLOAD</span><span class="tag">🎙️ VOICE COMMAND</span><small id="docCount">4 documents indexed</small></div>
+   <div class="twin-tools">
+    <div class="tool-card">
+     <h4>📁 Upload your knowledge</h4>
+     <p>Drop your notes, papers or documents here. LUMI reads them in your browser and answers from them — nothing leaves your device.</p>
+     <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload files: drag and drop, or browse. Supports TXT, Markdown and PDF.">
+      <span class="dz-icon">📥</span>
+      <b>Drag &amp; drop your files here</b>
+      <small>TXT · Markdown (.md) · PDF — up to 10 MB each, multiple files OK</small><br>
+      <span class="btn btn-gold">Browse files</span>
+      <input type="file" id="fileInput" accept=".txt,.md,.markdown,.pdf,text/plain,text/markdown,application/pdf" multiple hidden>
+     </div>
+     <p class="upload-status" id="uploadStatus" aria-live="polite"></p>
+     <div class="up-list" id="uploadedList"></div>
+    </div>
+    <div class="tool-card" id="voiceCard">
+     <h4>🎙️ Talk to LUMI</h4>
+     <p>Tap the mic and ask your question out loud — try “What is RAG?” or ask about a file you just uploaded.</p>
+     <div class="voice-row">
+      <div class="mic-wrap" id="micWrap">
+       <button type="button" class="mic-btn" id="micBtn" aria-label="Start voice command">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+       </button>
+      </div>
+      <div>
+       <div class="voice-state"><span id="voiceState">Tap the mic to speak</span>
+        <small id="voiceHint">Voice commands: “clear chat”, “stop”, “show handwriting”, “show knowledge graph”.</small>
+       </div>
+       <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+     </div>
+     <div class="toggle-row">
+      <div><b>🔊 Voice replies</b><small>LUMI reads its answers aloud</small></div>
+      <label class="switch" aria-label="Toggle voice replies">
+       <input type="checkbox" id="voiceOutToggle"><span class="track"></span>
+      </label>
+     </div>
+    </div>
+   </div>
    <div class="ask-grid">
     <aside class="library">
      <h4>Your Library</h4>
@@ -391,11 +560,14 @@ footer{padding:44px 0 54px;color:var(--dim);font-size:14px}
     </aside>
     <div class="chat">
      <div class="chat-log" id="chatLog">
-      <div class="msg lumi">Hi, I'm your digital twin 👋 I've read your ML notes, your RAG research paper, your DBMS slides and your handwritten physics notes. Ask me anything from them.</div>
+      <div class="msg lumi">Hi, I'm your digital twin 👋 I've read your ML notes, your RAG research paper, your DBMS slides and your handwritten physics notes. <b>Upload your own file above</b> and I'll learn it too — or tap the <b>mic</b> and ask me out loud.</div>
      </div>
      <div class="chips" id="chips"></div>
      <form class="ask-row" id="askForm">
-      <input id="askInput" type="text" placeholder="Ask from your notes… e.g. What is RAG?" autocomplete="off" aria-label="Ask LUMI a question"/>
+      <input id="askInput" type="text" placeholder="Ask from your notes… or tap the mic 🎙️" autocomplete="off" aria-label="Ask LUMI a question"/>
+      <button type="button" class="mic-mini" id="micMini" aria-label="Ask by voice">
+       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+      </button>
       <button class="btn btn-gold" type="submit">Ask LUMI →</button>
      </form>
     </div>
@@ -495,6 +667,63 @@ Small learning rate η → slow but stable learning.</textarea>
   <div class="pipe-detail reveal" id="pipeDetail"></div>
  </div></section>
 
+ <!-- METRICS -->
+ <section id="metrics"><div class="wrap">
+  <div class="reveal">
+   <p class="kicker">LUMI by the numbers</p>
+   <h2>Built different, <span class="hl">measured honestly.</span></h2>
+   <p class="lead">No inflated user counts — these are the numbers that define how LUMI works.</p>
+  </div>
+  <div class="metrics reveal" id="metricsGrid"></div>
+ </div></section>
+
+ <!-- ARCHITECTURE -->
+ <section id="architecture"><div class="wrap">
+  <div class="reveal">
+   <p class="kicker">System architecture</p>
+   <h2>From your files to a <span class="hlt">thinking twin</span></h2>
+   <p class="lead">One pipeline powers everything — upload, voice, handwriting and the knowledge graph all read from the same personal index.</p>
+  </div>
+  <div class="arch reveal" id="archDiagram"></div>
+ </div></section>
+
+ <!-- FEATURES -->
+ <section id="features"><div class="wrap">
+  <div class="reveal">
+   <p class="kicker">Everything inside LUMI</p>
+   <h2>Eight capabilities. <span class="hl">One twin.</span></h2>
+  </div>
+  <div class="features reveal" id="featuresGrid"></div>
+ </div></section>
+
+ <!-- DEMO FLOW -->
+ <section id="flow"><div class="wrap">
+  <div class="reveal">
+   <p class="kicker">The 60-second demo</p>
+   <h2>Upload. Ask. <span class="hlt">Watch it think like you.</span></h2>
+  </div>
+  <div class="flow reveal" id="flowGrid"></div>
+  <div class="cta reveal"><a class="btn btn-gold" href="#demo">▶ Start the demo — upload &amp; talk</a></div>
+ </div></section>
+
+ <!-- ROADMAP -->
+ <section id="roadmap"><div class="wrap">
+  <div class="reveal">
+   <p class="kicker">Roadmap</p>
+   <h2>Where LUMI <span class="hl">goes next</span></h2>
+  </div>
+  <div class="roadmap reveal" id="roadmapGrid"></div>
+ </div></section>
+
+ <!-- FAQ -->
+ <section id="faq"><div class="wrap">
+  <div class="reveal">
+   <p class="kicker">Questions, answered</p>
+   <h2>FAQ</h2>
+  </div>
+  <div class="faq reveal" id="faqList"></div>
+ </div></section>
+
  <!-- RUN -->
  <section id="run"><div class="wrap">
   <div class="run-grid">
@@ -541,6 +770,12 @@ Small learning rate η → slow but stable learning.</textarea>
   </div>
  </div></section>
 </main>
+
+<div class="wrap madeby">
+ <span class="heart" aria-hidden="true">❤️</span>
+ <b>Made with ❤️ by <span class="hl">Savukari Eswar Teja</span></b>
+ <span>Made by Eswar · Andhra University College of Engineering, Visakhapatnam</span>
+</div>
 
 <footer><div class="wrap foot">
  <span><b style="color:var(--ink);letter-spacing:.12em">LUMI</b> · AI Personal Digital Twin</span>
@@ -615,21 +850,32 @@ function addMsg(html,who){
  var div=document.createElement("div");div.className="msg "+who;div.innerHTML=html;
  $("#chatLog").appendChild(div);div.scrollIntoView({behavior:"smooth",block:"nearest"});return div;
 }
+function stripTags(html){var d=document.createElement("div");d.innerHTML=html;return d.textContent||""}
 function ask(q){
  if(!q.trim())return;
  addMsg(esc(q),"me");
  var t=addMsg('<span class="typing" style="padding:2px 4px"><i></i><i></i><i></i></span>',"lumi");
  var low=q.toLowerCase(),hit=null;
  for(var i=0;i<KB.length;i++){if(KB[i].keys.some(function(k){return low.indexOf(k)>-1})){hit=KB[i];break}}
+ var up=searchUploaded(q);
  setTimeout(function(){
-  if(hit){
+  var plain="";
+  if(up){
+   var ex=up.chunks.map(function(c){return highlight(c,up.terms)}).join("<br><br>");
+   t.innerHTML="From your uploaded file <b>"+esc(up.doc.name)+"</b>:<br><br>"+ex+
+    '<div class="cite"><span>📁 '+esc(up.doc.name)+'</span><span>your upload ✓</span><span>grounded ✓</span></div>';
+   plain="From your uploaded file "+up.doc.name+": "+up.chunks.join(" ");
+  }else if(hit){
    var d=DOCS[hit.doc];
    t.innerHTML=hit.a+'<div class="cite"><span>'+d.icon+" "+esc(d.name)+'</span><span>grounded ✓</span></div>';
+   plain=stripTags(hit.a);
   }else{
-   t.innerHTML="That's <b>not in your library</b> — and I won't guess from the internet. Upload a document about it and I'll learn it as part of your twin. That's the whole point of LUMI: <b>no hallucinated answers, ever.</b>"+
+   t.innerHTML="That's <b>not in your library</b> — and I won't guess from the internet. Upload a document about it above 📁 and I'll learn it as part of your twin. That's the whole point of LUMI: <b>no hallucinated answers, ever.</b>"+
     '<div class="cite"><span>⚠ outside your knowledge</span><span>0 sources found</span></div>';
+   plain="That is not in your library, and I won't guess from the internet. Upload a document about it and I will learn it.";
   }
   t.scrollIntoView({behavior:"smooth",block:"nearest"});
+  speak(plain);
  },850);
 }
 $("#askForm").addEventListener("submit",function(e){e.preventDefault();var v=$("#askInput").value;$("#askInput").value="";ask(v)});
@@ -641,6 +887,240 @@ $("#docList").addEventListener("click",function(e){
  addMsg(d.icon+" <b>"+esc(d.name)+"</b><br>What I learned from it: "+esc(d.learned)+
   '<div class="cite"><span>indexed ✓</span><span>embeddings stored</span></div>',"lumi");
 });
+
+/* ---------- File upload: your docs become LUMI's knowledge ---------- */
+var UPLOADED=[];
+var STOP={what:1,is:1,the:1,a:1,an:1,of:1,to:1,in:1,on:1,for:1,and:1,or:1,how:1,why:1,when:1,where:1,who:1,do:1,does:1,can:1,you:1,me:1,my:1,i:1,it:1,this:1,that:1,about:1,explain:1,tell:1,give:1,please:1,from:1,with:1,are:1,was:1,were:1,be:1,by:1,at:1,as:1,if:1,so:1};
+function chunkText(text){
+ var clean=text.replace(/\r/g,"").replace(/[ \t]+/g," ").trim();
+ var paras=clean.split(/\n{2,}|\n/).map(function(p){return p.trim()}).filter(function(p){return p.length>2});
+ var chunks=[],cur="";
+ paras.forEach(function(p){
+  if(p.length>900){ /* long paragraph: split into sentences */
+   p.replace(/([.!?])\s+/g,"$1\n").split("\n").forEach(function(s){
+    if((cur+" "+s).length>700&&cur){chunks.push(cur.trim());cur=s}else cur=(cur+" "+s).trim();
+   });
+  }else if((cur+" "+p).length>700&&cur){chunks.push(cur.trim());cur=p}
+  else cur=(cur+" "+p).trim();
+ });
+ if(cur)chunks.push(cur.trim());
+ return chunks.filter(function(c){return c.length>15});
+}
+function queryTerms(q){
+ return q.toLowerCase().replace(/[^a-z0-9\s-]/g," ").split(/\s+/)
+  .filter(function(w){return w.length>2&&!STOP[w]});
+}
+function highlight(text,terms){
+ var out=esc(text);
+ terms.forEach(function(term){
+  var re=new RegExp("("+term.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi");
+  out=out.replace(re,"<mark>$1</mark>");
+ });
+ return out;
+}
+function searchUploaded(q){
+ if(!UPLOADED.length)return null;
+ var terms=queryTerms(q);
+ if(!terms.length)return null;
+ var scored=[];
+ UPLOADED.forEach(function(doc){
+  doc.chunks.forEach(function(chunk){
+   var low=chunk.toLowerCase(),score=0,matched=0;
+   terms.forEach(function(term){
+    var n=low.split(term).length-1;
+    if(n>0){matched++;score+=Math.min(n,5)*2+(term.length>5?2:0)}
+   });
+   if(matched)score+=matched*4;
+   if(low.indexOf(q.toLowerCase().trim())>-1)score+=12;
+   if(score>0)scored.push({doc:doc,chunk:chunk,score:score,matched:matched});
+  });
+ });
+ if(!scored.length)return null;
+ scored.sort(function(a,b){return b.score-a.score});
+ var top=scored[0];
+ /* need a real match: at least one strong term or two terms */
+ if(top.matched<1||(terms.length>2&&top.matched<2&&top.score<8))return null;
+ var picks=[top.chunk];
+ for(var i=1;i<scored.length&&picks.length<2;i++){
+  if(scored[i].doc===top.doc&&scored[i].score>=top.score*0.55)picks.push(scored[i].chunk);
+ }
+ return {doc:top.doc,chunks:picks,terms:terms};
+}
+function fmtSize(b){return b<1024?b+" B":b<1048576?Math.round(b/1024)+" KB":(b/1048576).toFixed(1)+" MB"}
+function renderUploaded(){
+ $("#uploadedList").innerHTML=UPLOADED.map(function(d,i){
+  return '<div class="up-doc"><span class="di">'+(d.kind==="pdf"?"📕":"📄")+'</span><span><b>'+esc(d.name)+'</b><small>'+fmtSize(d.size)+' · '+d.words.toLocaleString()+' words · '+d.chunks.length+' chunks indexed ✓</small></span>'+
+   '<button type="button" class="rm" data-remove="'+i+'" aria-label="Remove '+esc(d.name)+' from LUMI">×</button></div>';
+ }).join("");
+ $("#docCount").textContent=(4+UPLOADED.length)+" documents indexed"+(UPLOADED.length?" ("+UPLOADED.length+" yours)":"");
+}
+function setUploadStatus(msg,isErr){
+ var el=$("#uploadStatus");el.textContent=msg;el.className="upload-status"+(isErr?" err":"");
+}
+function extractPdf(file){
+ if(!window.pdfjsLib)return Promise.reject(new Error("PDF reader could not load — check your connection and try again, or upload a .txt / .md version."));
+ pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+ return file.arrayBuffer().then(function(buf){
+  return pdfjsLib.getDocument({data:buf}).promise;
+ }).then(function(pdf){
+  var pages=[];
+  var chain=Promise.resolve();
+  var _loop=function(p){
+   chain=chain.then(function(){return pdf.getPage(p)}).then(function(page){return page.getTextContent()})
+    .then(function(tc){pages.push(tc.items.map(function(it){return it.str}).join(" "))});
+  };
+  for(var p=1;p<=pdf.numPages;p++)_loop(p);
+  return chain.then(function(){return pages.join("\n\n")});
+ });
+}
+function handleFiles(fileList){
+ var files=Array.prototype.slice.call(fileList||[]);
+ if(!files.length)return;
+ var done=0,failed=[];
+ setUploadStatus("Reading "+files.length+" file"+(files.length>1?"s":"")+"… LUMI is learning 📚");
+ files.forEach(function(file){
+  var name=file.name,ext=(name.split(".").pop()||"").toLowerCase();
+  function fail(msg){failed.push(name+": "+msg);finish()}
+  function finish(){
+   done++;
+   if(done<files.length)return;
+   renderUploaded();
+   if(failed.length)setUploadStatus("⚠ "+failed.join(" · "),true);
+   else setUploadStatus("✓ Learned! Ask LUMI anything from your file"+(files.length>1?"s":"")+" below — or tap the mic 🎙️");
+  }
+  if(file.size>10*1024*1024){fail("over 10 MB");return}
+  if(["txt","md","markdown"].indexOf(ext)===-1&&ext!=="pdf"){fail("only .txt, .md and .pdf supported");return}
+  var read=ext==="pdf"?extractPdf(file):file.text();
+  read.then(function(text){
+   var chunks=chunkText(text||"");
+   if(!chunks.length){fail(ext==="pdf"?"no readable text found (scanned image PDF?)":"file looks empty");return}
+   UPLOADED=UPLOADED.filter(function(d){return d.name!==name});
+   UPLOADED.push({name:name,size:file.size,kind:ext,chunks:chunks,
+    words:(text.match(/\S+/g)||[]).length});
+   addMsg("📁 Learned <b>"+esc(name)+"</b> — "+chunks.length+" chunks indexed into your twin. Ask me anything from it, by typing or by voice 🎙️"+
+    '<div class="cite"><span>📁 '+esc(name)+'</span><span>indexed ✓</span></div>',"lumi");
+   finish();
+  }).catch(function(err){fail(err&&err.message?err.message:"could not read file")});
+ });
+}
+(function(){
+ var dz=$("#dropzone"),input=$("#fileInput");
+ dz.addEventListener("click",function(){input.click()});
+ dz.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();input.click()}});
+ input.addEventListener("change",function(){handleFiles(input.files);input.value=""});
+ ["dragenter","dragover"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("drag")})});
+ ["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("drag")})});
+ dz.addEventListener("drop",function(e){handleFiles(e.dataTransfer&&e.dataTransfer.files)});
+ $("#uploadedList").addEventListener("click",function(e){
+  var b=e.target.closest("[data-remove]");if(!b)return;
+  var removed=UPLOADED.splice(+b.dataset.remove,1)[0];
+  renderUploaded();
+  setUploadStatus("Removed "+(removed?removed.name:"file")+" — LUMI has forgotten it.");
+ });
+ renderUploaded();
+})();
+
+/* ---------- Voice command + voice replies ---------- */
+var recognition=null,listening=false;
+function speak(text){
+ var toggle=$("#voiceOutToggle");
+ if(!toggle||!toggle.checked||!("speechSynthesis" in window)||!text)return;
+ try{
+  window.speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(text.slice(0,600));
+  u.rate=1.02;u.pitch=1.05;
+  var voices=window.speechSynthesis.getVoices();
+  var v=voices.filter(function(x){return /^en[-_]IN/i.test(x.lang)})[0]||
+        voices.filter(function(x){return /^en/i.test(x.lang)})[0];
+  if(v)u.voice=v;
+  window.speechSynthesis.speak(u);
+ }catch(e){}
+}
+function setListening(on){
+ listening=on;
+ $("#micBtn").classList.toggle("listening",on);
+ $("#micWrap").classList.toggle("listening",on);
+ $("#micMini").classList.toggle("listening",on);
+ $("#voiceCard").classList.toggle("listening-ui",on);
+ $("#micBtn").setAttribute("aria-label",on?"Stop listening":"Start voice command");
+ $("#voiceState").textContent=on?"🔴 Listening… speak now":"Tap the mic to speak";
+}
+function voiceCommand(text){
+ var low=text.toLowerCase().trim();
+ if(/^(clear|clear chat|reset chat)/.test(low)){
+  $("#chatLog").innerHTML="";
+  addMsg("Chat cleared ✨ Your uploaded knowledge is still with me — ask away.","lumi");
+  return true;
+ }
+ if(/^(stop|stop speaking|be quiet|silence)/.test(low)){
+  if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  $("#voiceState").textContent="Stopped. Tap the mic to speak again.";
+  return true;
+ }
+ if(low.indexOf("handwriting")>-1&&/(show|open|go|scroll)/.test(low)){
+  document.getElementById("handwriting").scrollIntoView({behavior:"smooth"});return true;
+ }
+ if(low.indexOf("graph")>-1&&/(show|open|go|scroll)/.test(low)){
+  document.getElementById("graph").scrollIntoView({behavior:"smooth"});return true;
+ }
+ if(low.indexOf("upload")>-1&&/(show|open|go|scroll)/.test(low)){
+  document.getElementById("demo").scrollIntoView({behavior:"smooth"});return true;
+ }
+ return false;
+}
+function startListening(){
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){
+  $("#voiceState").textContent="Voice input isn't supported in this browser";
+  $("#voiceHint").textContent="Try Chrome or Edge for voice commands — typing and file upload still work everywhere. Voice replies (toggle below) may still work.";
+  addMsg("🎙️ Voice commands need a browser with speech recognition — <b>Chrome or Edge</b> work best. You can still type your question, and file upload works right here.","lumi");
+  return;
+ }
+ if(listening&&recognition){recognition.stop();return}
+ /* asking by voice = answer by voice too */
+ $("#voiceOutToggle").checked=true;
+ recognition=new SR();
+ recognition.lang="en-IN";
+ recognition.interimResults=true;
+ recognition.continuous=false;
+ var finalText="";
+ recognition.onstart=function(){setListening(true);$("#askInput").placeholder="Listening… speak now 🎙️"};
+ recognition.onresult=function(e){
+  var interim="";
+  for(var i=e.resultIndex;i<e.results.length;i++){
+   if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;
+   else interim+=e.results[i][0].transcript;
+  }
+  $("#askInput").value=(finalText+interim).trim();
+  $("#voiceState").textContent="🔴 Listening… “"+$("#askInput").value+"”";
+ };
+ recognition.onerror=function(e){
+  setListening(false);
+  var msg=e.error==="not-allowed"?"Microphone permission was blocked — allow mic access in your browser, then tap again.":
+          e.error==="no-speech"?"I didn't hear anything — tap the mic and try again.":
+          "Voice input hit a snag ("+e.error+") — tap the mic to retry, or type your question.";
+  $("#voiceState").textContent=msg;
+ };
+ recognition.onend=function(){
+  setListening(false);
+  $("#askInput").placeholder="Ask from your notes… or tap the mic 🎙️";
+  var q=finalText.trim()||$("#askInput").value.trim();
+  $("#askInput").value="";
+  if(!q)return;
+  if(voiceCommand(q)){addMsg(esc(q),"me");return}
+  ask(q);
+ };
+ try{recognition.start()}catch(e){setListening(false)}
+}
+$("#micBtn").addEventListener("click",startListening);
+$("#micMini").addEventListener("click",startListening);
+$("#voiceOutToggle").addEventListener("change",function(){
+ if(this.checked)speak("Voice replies on. Ask me anything.");
+ else if("speechSynthesis" in window)window.speechSynthesis.cancel();
+});
+if(!("speechSynthesis" in window)){
+ $("#voiceOutToggle").disabled=true;
+}
 
 /* ---------- Handwriting studio ---------- */
 var ink="#1d2a6b";
@@ -841,6 +1321,130 @@ function showStep(i){
 }
 $("#pipe").addEventListener("click",function(e){var b=e.target.closest("[data-step]");if(b)showStep(+b.dataset.step)});
 showStep(0);
+
+/* ---------- metrics / architecture / features / flow / roadmap / faq ---------- */
+var ICONS={
+ upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+ mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>',
+ volume:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
+ cite:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/>',
+ pen:'<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/>',
+ graph:'<circle cx="12" cy="5" r="2.6"/><circle cx="5" cy="19" r="2.6"/><circle cx="19" cy="19" r="2.6"/><path d="M10.6 7.2 6.4 16.8M13.4 7.2l4.2 9.6M7.6 19h8.8"/>',
+ shield:'<path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4"/>',
+ brain:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><circle cx="17.5" cy="9" r="2.6" stroke-dasharray="3 3"/><path d="M16 15.2c2.6.2 4.6 1.7 5.3 4.8" stroke-dasharray="3 3"/>',
+ layers:'<path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
+ db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+ spark:'<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>'
+};
+function icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[name]+"</svg>"}
+
+var METRICS=[
+ {n:100,suffix:"%",label:"Grounded answers",sub:"Every answer traced to your documents — with citations"},
+ {n:3,suffix:"",label:"File types learned live",sub:"TXT, Markdown and PDF, read right in your browser"},
+ {n:5,suffix:"",label:"RAG pipeline stages",sub:"Upload → chunk & embed → store → retrieve → generate"},
+ {n:0,suffix:"",label:"Hallucinated answers",sub:"Outside your library? LUMI says so instead of guessing"}
+];
+$("#metricsGrid").innerHTML=METRICS.map(function(m){
+ return '<div class="metric"><b data-count="'+m.n+'" data-suffix="'+m.suffix+'">'+m.n+m.suffix+"</b><span>"+esc(m.label)+"</span><small>"+esc(m.sub)+"</small></div>";
+}).join("");
+(function(){
+ var done=false;
+ function run(){
+  if(done)return;done=true;
+  $$("#metricsGrid [data-count]").forEach(function(el){
+   var target=+el.dataset.count,suffix=el.dataset.suffix,start=null;
+   if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=target+suffix;return}
+   function step(ts){
+    if(!start)start=ts;
+    var p=Math.min(1,(ts-start)/1300),eased=1-Math.pow(1-p,3);
+    el.textContent=Math.round(target*eased)+suffix;
+    if(p<1)requestAnimationFrame(step);
+   }
+   requestAnimationFrame(step);
+  });
+ }
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){run();io.disconnect()}})},{threshold:.3});
+ io.observe($("#metricsGrid"));
+})();
+
+var ARCH=[
+ {icon:"upload",ac:"var(--teal)",t:"Your World In",s:"TXT · MD · PDF uploads + voice questions"},
+ {icon:"layers",ac:"var(--vio)",t:"Chunk & Embed",s:"Split into passages, vectorised by meaning"},
+ {icon:"db",ac:"var(--gold)",t:"Personal Index",s:"Your private vector memory — the twin's brain"},
+ {icon:"search",ac:"var(--rose)",t:"Retrieve & Generate",s:"Closest passages in, grounded answer out"}
+];
+var ARCH_OUT=[
+ {icon:"cite",ac:"var(--gold)",t:"Cited Answers",s:"Spoken or typed, always sourced"},
+ {icon:"pen",ac:"var(--rose)",t:"Handwritten Sheets",s:"Answers rendered in your own hand"},
+ {icon:"graph",ac:"var(--vio)",t:"Knowledge Graph",s:"Your concepts as a living map"}
+];
+function archBox(b){
+ return '<div class="arch-box" style="--ac:'+b.ac+'"><div class="ai">'+icon(b.icon)+"</div><b>"+esc(b.t)+"</b><small>"+esc(b.s)+"</small></div>";
+}
+$("#archDiagram").innerHTML=
+ '<div class="arch-flow">'+ARCH.map(archBox).join('<span class="arch-arrow" aria-hidden="true">→</span>')+"</div>"+
+ '<div class="arch-out">'+ARCH_OUT.map(archBox).join("")+"</div>"+
+ '<p class="arch-note">🔒 Uploads on this page are processed locally in your browser — your documents never leave your device.</p>';
+
+var FEATURES=[
+ {icon:"upload",ac:"var(--teal)",t:"File Upload",p:"Drag & drop TXT, Markdown or PDF. LUMI extracts the text, chunks it and indexes it as your knowledge — instantly.",live:"● LIVE ABOVE"},
+ {icon:"mic",ac:"var(--gold)",t:"Voice Commands",p:"Tap the mic and ask out loud. Live transcription, listening animation, and commands like “clear chat”.",live:"● LIVE ABOVE"},
+ {icon:"volume",ac:"var(--gold)",t:"Voice Replies",p:"Flip the toggle and LUMI reads its answers aloud — a real conversation with your second brain.",live:"● LIVE ABOVE"},
+ {icon:"cite",ac:"var(--teal)",t:"Cited, Grounded Answers",p:"Every answer names its source document. No source, no answer — that's the anti-hallucination promise."},
+ {icon:"pen",ac:"var(--rose)",t:"Handwriting AI",p:"Learns your handwriting style from your pages and writes answers back as handwritten sheets you can download.",live:"● TRY IT"},
+ {icon:"graph",ac:"var(--vio)",t:"Knowledge Graph",p:"Your concepts as a draggable constellation, revealing connections across subjects you'd never spot in paragraphs.",live:"● TRY IT"},
+ {icon:"brain",ac:"var(--vio)",t:"True Digital Twin",p:"Your examples, your professor's analogies, your structure — LUMI reasons the way you reason."},
+ {icon:"shield",ac:"var(--teal)",t:"Private by Design",p:"Your library is yours. On this page, files are read locally in the browser; the full system runs on your machine."}
+];
+$("#featuresGrid").innerHTML=FEATURES.map(function(f){
+ return '<article class="feature" style="--ac:'+f.ac+'"><div class="fi">'+icon(f.icon)+"</div><h3>"+esc(f.t)+"</h3><p>"+esc(f.p)+"</p>"+
+  (f.live?'<span class="live">'+esc(f.live)+"</span>":"")+"</article>";
+}).join("");
+
+var FLOW=[
+ {t:"Upload your notes",p:"Drop a TXT, Markdown or PDF file into LUMI. Watch it get chunked and indexed into your twin in seconds."},
+ {t:"Ask — type or talk",p:"Type a question, or tap the mic 🎙️ and ask out loud. Voice replies read the answer back to you."},
+ {t:"Get a grounded answer",p:"LUMI retrieves the exact passages from your documents and answers with citations — never from the open internet."},
+ {t:"See it your way",p:"Turn the answer into a handwritten sheet in your own hand, or explore it on your knowledge graph."}
+];
+$("#flowGrid").innerHTML=FLOW.map(function(f,i){
+ return '<div class="flow-step"><span class="fn">'+(i+1)+"</span><h3>"+esc(f.t)+"</h3><p>"+esc(f.p)+"</p></div>";
+}).join("");
+
+var ROADMAP=[
+ {tag:"● Now — shipped",ac:"var(--teal)",t:"The Twin Wakes",items:[
+   "<b>File upload</b> — TXT, MD & PDF learned live",
+   "<b>Voice commands</b> + spoken replies",
+   "<b>Handwriting AI</b> studio with downloads",
+   "<b>Knowledge graph</b> exploration"]},
+ {tag:"◐ Next — building",ac:"var(--gold)",t:"The Twin Grows",items:[
+   "<b>OCR</b> for scanned & handwritten pages",
+   "<b>Telugu & Hindi</b> voice conversations",
+   "<b>Auto knowledge graph</b> from your uploads",
+   "<b>Revision mode</b> — quizzes from your notes"]},
+ {tag:"○ Later — vision",ac:"var(--vio)",t:"The Twin Everywhere",items:[
+   "<b>Mobile app</b> — your twin in your pocket",
+   "<b>Classroom twins</b> — shared course brains",
+   "<b>LMS integration</b> for colleges",
+   "<b>Lifelong memory</b> that grows with you"]}
+];
+$("#roadmapGrid").innerHTML=ROADMAP.map(function(r){
+ return '<article class="road" style="--ac:'+r.ac+'"><span class="rtag">'+esc(r.tag)+"</span><h3>"+esc(r.t)+"</h3><ul>"+
+  r.items.map(function(i){return "<li><span>"+i+"</span></li>"}).join("")+"</ul></article>";
+}).join("");
+
+var FAQ=[
+ {q:"How is LUMI different from ChatGPT?",a:"ChatGPT answers from the whole internet. <b>LUMI answers only from your uploaded documents</b> — your notes, papers and slides — with citations, in your style, even in your handwriting. It doesn't know everything; it knows <b>you</b>."},
+ {q:"Which files can I upload?",a:"On this page: <b>.txt, .md (Markdown) and .pdf</b> files up to 10 MB — drag & drop or browse, multiple at once. Text is extracted right in your browser, chunked and indexed, and you can remove any file anytime. Scanned image-only PDFs need OCR, which is on the roadmap."},
+ {q:"How do voice commands work?",a:"Tap the <b>mic button</b> in the demo and speak — LUMI transcribes live and answers, reading the reply aloud when <b>Voice replies</b> is on. Try “What is RAG?”, “clear chat”, “stop”, or “show handwriting”. Voice input needs Chrome or Edge; typing works everywhere."},
+ {q:"Is my data private?",a:"Yes. Files you upload on this page are <b>processed locally in your browser</b> and never sent anywhere — close the tab and they're gone. The full LUMI system runs on your own machine for the same reason."},
+ {q:"What if I ask something outside my notes?",a:"LUMI tells you honestly: <b>“not in your library”</b> — instead of hallucinating a confident-sounding guess. Upload a document about it and it becomes part of your twin."},
+ {q:"Who built LUMI?",a:"<b>Savukari Eswar Teja</b>, B.Tech CSE at Andhra University College of Engineering, Visakhapatnam. The code lives on GitHub — clone it and run your own twin locally."}
+];
+$("#faqList").innerHTML=FAQ.map(function(f,i){
+ return "<details"+(i===0?" open":"")+"><summary>"+esc(f.q)+"</summary><p>"+f.a+"</p></details>";
+}).join("");
 
 /* ---------- copy commands ---------- */
 $("#copyBtn").addEventListener("click",function(){
