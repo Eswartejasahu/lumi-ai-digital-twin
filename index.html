@@ -8,7 +8,7 @@
 <title>LUMI — AI Personal Digital Twin</title>
 <meta name="description" content="ChatGPT knows everything about the internet. LUMI knows everything about YOU. A RAG-based AI personal digital twin by Savukari Eswar Teja."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@500;600;700&family=Kalam:wght@400;700&family=Patrick+Hand&family=Shadows+Into+Light+Two&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root{
@@ -219,6 +219,34 @@ h2 .hl{color:var(--gold)} h2 .hlt{color:var(--teal)}
 .paper.style-casual .hw-body{font-size:31px;transform:rotate(-.4deg)}
 .paper.style-exam .hw-body{font-size:27px;letter-spacing:.01em}
 .hw-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
+
+/* handwriting studio v2: real sample analysis + canvas sheet */
+.hw-grid{grid-template-columns:400px 1fr}
+.hw-step{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque";font-weight:800;font-size:16px;margin:0 0 12px}
+.hw-step i{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;color:#1c1204;background:linear-gradient(135deg,var(--rose),#ff4d6d);color:#fff}
+.hw-drop{border:2px dashed rgba(255,122,158,.55);border-radius:16px;padding:20px 16px;text-align:center;background:rgba(255,122,158,.05);cursor:pointer;transition:.2s}
+.hw-drop:hover,.hw-drop.drag{border-color:var(--rose);background:rgba(255,122,158,.13)}
+.hw-drop .dz-icon{font-size:32px;display:block;line-height:1;margin-bottom:8px}
+.hw-drop b{display:block;font-size:15.5px}
+.hw-drop small{color:var(--dim);font-weight:600;display:block;margin-top:3px}
+.hw-status{font-size:13.5px;font-weight:700;color:var(--teal);margin-top:12px;min-height:20px;line-height:1.5}
+.hw-status.err{color:var(--rose)}
+.sample-grid{display:none;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}
+.sample-grid.show{display:grid}
+.sample-grid figure{margin:0}
+.sample-grid img,.sample-grid canvas{width:100%;height:92px;object-fit:contain;display:block;border-radius:10px;border:1px solid var(--line2);background:#fdfaf0}
+.sample-grid figcaption{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:center;margin-top:6px}
+.style-report{display:none;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.style-report.show{display:flex}
+.style-report span{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;padding:7px 12px;border-radius:99px;border:1px solid rgba(255,122,158,.4);background:rgba(255,122,158,.08);color:var(--ink)}
+.style-report i{width:14px;height:14px;border-radius:50%;border:2px solid #fff;flex:none}
+.hw-divider{height:1px;background:var(--line);margin:26px 0}
+#paperCanvas{width:100%;max-width:640px;height:auto;display:block;border-radius:8px;transform:rotate(-.6deg);box-shadow:0 30px 60px rgba(0,0,0,.55);background:#fdfaf0}
+.sheet-note{color:var(--dim);font-size:13px;font-weight:700;text-align:center;margin-top:18px;max-width:640px}
+.msg .hw-write{display:inline-flex;align-items:center;gap:8px;margin-top:13px;padding:10px 17px;border-radius:99px;border:1px solid rgba(255,122,158,.55);background:rgba(255,122,158,.12);color:#ffb3c6;font-weight:800;font-size:13.5px;cursor:pointer;transition:.2s}
+.msg .hw-write:hover{background:rgba(255,122,158,.24);color:#fff;transform:translateY(-1px)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none!important}
+.seg button[disabled]{opacity:.4;cursor:not-allowed}
 
 /* graph */
 .graph-grid{display:grid;grid-template-columns:1fr 320px}
@@ -580,42 +608,67 @@ footer{padding:44px 0 54px;color:var(--dim);font-size:14px}
   <div class="reveal">
    <p class="kicker">Handwriting AI · Try it</p>
    <h2>Type it. LUMI <span class="hl">writes it by hand.</span></h2>
-   <p class="lead">In the full system, LUMI learns the style from your own handwritten pages. Here, pick a style and ink — then download your handwritten sheet as an image.</p>
+   <p class="lead">Upload a photo of <b>your own handwritten notes</b> — LUMI analyses it right here (grayscale → threshold → slant, stroke &amp; ink colour), then writes your answer on lined paper in that style. Type an answer yourself, or send one straight from <b>Ask LUMI</b>.</p>
   </div>
   <div class="demo reveal">
-   <div class="demo-bar"><b>✍️ Handwriting Studio</b><span class="tag">UNIQUE FEATURE</span><small>Output: handwritten image</small></div>
+   <div class="demo-bar"><b>✍️ Handwriting Studio</b><span class="tag">📷 UPLOAD YOUR HANDWRITING</span><span class="tag">UNIQUE FEATURE</span><small>Output: downloadable PNG sheet</small></div>
    <div class="hw-grid">
     <div class="hw-controls">
+     <p class="hw-step"><i>1</i> Teach LUMI your hand</p>
+     <div class="hw-drop" id="hwDrop" role="button" tabindex="0" aria-label="Upload a photo of your handwritten notes. Drag and drop, or browse.">
+      <span class="dz-icon">📷</span>
+      <b>Drop a photo of your handwritten notes</b>
+      <small>JPG · PNG · WebP — a clear page of your writing works best</small><br>
+      <span class="btn btn-gold" style="margin-top:14px;padding:10px 20px">Browse image</span>
+      <input type="file" id="hwFile" accept="image/*" hidden>
+     </div>
+     <div class="hw-actions" style="margin-top:12px">
+      <button class="btn btn-ghost" id="hwDemoSample" type="button" style="padding:10px 18px;font-size:14px">▶ No photo handy? Try a demo sample</button>
+     </div>
+     <p class="hw-status" id="hwSampleStatus" aria-live="polite"></p>
+     <div class="sample-grid" id="sampleGrid">
+      <figure><img id="sampleOriginal" alt="Your uploaded handwritten notes"><figcaption>Your sample</figcaption></figure>
+      <figure><canvas id="sampleGray" width="300" height="220" aria-label="Grayscale version of your sample"></canvas><figcaption>Grayscale</figcaption></figure>
+      <figure><canvas id="sampleThresh" width="300" height="220" aria-label="Thresholded ink extracted from your sample"></canvas><figcaption>Ink extracted</figcaption></figure>
+     </div>
+     <div class="style-report" id="styleReport" aria-live="polite"></div>
+     <div class="hw-divider"></div>
+     <p class="hw-step"><i>2</i> Your answer</p>
      <label for="hwTitle">Title</label>
      <div class="seg" style="margin-bottom:18px"><input id="hwTitle" type="text" value="Backpropagation — Revision Notes" style="flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:12px;padding:11px 14px;color:var(--ink);outline:none"/></div>
-     <label for="hwText">Answer text</label>
+     <label for="hwText">Answer text — type it, or pull it from Ask LUMI</label>
      <textarea id="hwText">Backpropagation assigns "blame" for the error to every neuron, in proportion to its contribution.
 Using the chain rule, gradients flow backwards layer by layer.
 Weights are then updated: w = w − η · ∂L/∂w
 Small learning rate η → slow but stable learning.</textarea>
-     <div style="height:22px"></div>
+     <div class="hw-actions" style="margin:12px 0 24px">
+      <button class="btn btn-ghost" id="hwUseAnswer" type="button" disabled style="padding:10px 18px;font-size:14px">✍️ Use last LUMI answer</button>
+     </div>
      <label>Handwriting style</label>
      <div class="seg" id="styleSeg">
-      <button type="button" data-style="" class="active">Neat notes</button>
-      <button type="button" data-style="style-casual">Casual</button>
-      <button type="button" data-style="style-exam">Exam sheet</button>
+      <button type="button" data-style="mine" disabled>✦ My handwriting</button>
+      <button type="button" data-style="neat" class="active">Neat notes</button>
+      <button type="button" data-style="casual">Casual</button>
+      <button type="button" data-style="exam">Exam sheet</button>
      </div>
      <label>Ink colour</label>
      <div class="swatches" id="inkSwatches">
+      <button type="button" class="swatch" id="sampledInk" data-ink="" style="display:none" aria-label="Ink colour sampled from your handwriting"></button>
       <button type="button" class="swatch active" data-ink="#1d2a6b" style="background:#2b3fa0" aria-label="Blue ink"></button>
       <button type="button" class="swatch" data-ink="#1a1a1e" style="background:#26262c" aria-label="Black ink"></button>
       <button type="button" class="swatch" data-ink="#7a1f3d" style="background:#a02b52" aria-label="Maroon ink"></button>
       <button type="button" class="swatch" data-ink="#14532d" style="background:#1d7a44" aria-label="Green ink"></button>
      </div>
+     <p class="hw-step"><i>3</i> Download your sheet</p>
      <div class="hw-actions">
-      <button class="btn btn-gold" id="hwDownload" type="button">⬇ Download handwritten sheet</button>
+      <button class="btn btn-gold" id="hwDownload" type="button">⬇ Download handwritten sheet (PNG)</button>
      </div>
+     <p class="hw-status" id="hwStatus" aria-live="polite"></p>
     </div>
     <div class="paper-wrap">
-     <div class="paper" id="paper">
-      <div class="hw hw-title" id="paperTitle"></div>
-      <div class="hw hw-body" id="paperBody"></div>
-      <div class="hw hw-sign">— written by LUMI, in your hand ✦</div>
+     <div>
+      <canvas id="paperCanvas" width="1240" height="1600" role="img" aria-label="Your answer rendered as a handwritten sheet on lined paper"></canvas>
+      <p class="sheet-note" id="sheetNote">Live sheet — every line is drawn on canvas with a slight rotation &amp; jitter, just like a real hand. Upload your handwriting and the slant, stroke and ink follow your sample.</p>
      </div>
     </div>
    </div>
@@ -851,6 +904,34 @@ function addMsg(html,who){
  $("#chatLog").appendChild(div);div.scrollIntoView({behavior:"smooth",block:"nearest"});return div;
 }
 function stripTags(html){var d=document.createElement("div");d.innerHTML=html;return d.textContent||""}
+var HW_ANSWERS={},hwAnswerSeq=0,lastLumiAnswer=null;
+function addWriteButton(el,plain,question){
+ if(!plain||!plain.trim())return;
+ var id="hwans"+(++hwAnswerSeq);
+ HW_ANSWERS[id]={text:plain.trim(),question:(question||"LUMI Answer").trim()};
+ lastLumiAnswer=HW_ANSWERS[id];
+ var btn=document.createElement("button");
+ btn.type="button";btn.className="hw-write";btn.setAttribute("data-write-answer",id);
+ btn.textContent="\u270d\ufe0f Write in my handwriting";
+ el.appendChild(document.createElement("br"));el.appendChild(btn);
+ var useBtn=document.getElementById("hwUseAnswer");
+ if(useBtn)useBtn.disabled=false;
+}
+function sendToHandwriting(ans){
+ if(!ans)return;
+ var title=ans.question.replace(/\?+$/,"").trim();
+ if(title.length>64)title=title.slice(0,61)+"\u2026";
+ document.getElementById("hwTitle").value=title||"LUMI Answer";
+ document.getElementById("hwText").value=ans.text;
+ if(window.__lumiRenderSheet)window.__lumiRenderSheet();
+ var st=document.getElementById("hwStatus");
+ if(st){st.className="hw-status";st.textContent="\u2713 LUMI's answer loaded into the studio \u2014 rendered on the sheet. Download it as a PNG below."}
+ document.getElementById("handwriting").scrollIntoView({behavior:"smooth"});
+}
+document.getElementById("chatLog").addEventListener("click",function(e){
+ var b=e.target.closest("[data-write-answer]");if(!b)return;
+ sendToHandwriting(HW_ANSWERS[b.getAttribute("data-write-answer")]);
+});
 function ask(q){
  if(!q.trim())return;
  addMsg(esc(q),"me");
@@ -874,6 +955,7 @@ function ask(q){
     '<div class="cite"><span>⚠ outside your knowledge</span><span>0 sources found</span></div>';
    plain="That is not in your library, and I won't guess from the internet. Upload a document about it and I will learn it.";
   }
+  addWriteButton(t,plain,q);
   t.scrollIntoView({behavior:"smooth",block:"nearest"});
   speak(plain);
  },850);
@@ -1122,59 +1204,396 @@ if(!("speechSynthesis" in window)){
  $("#voiceOutToggle").disabled=true;
 }
 
-/* ---------- Handwriting studio ---------- */
-var ink="#1d2a6b";
-function renderPaper(){
- $("#paperTitle").textContent=$("#hwTitle").value;
- $("#paperBody").textContent=$("#hwText").value;
- $$("#paper .hw").forEach(function(el){el.style.color=ink});
- $("#paper").querySelector(".hw-sign").style.color="#8a7f63";
+/* ---------- Handwriting studio: real sample analysis + canvas sheet ---------- */
+var ink="#1d2a6b", hwStyle="neat", hwFeatures=null;
+var HW_FONTS={
+ neat:{family:"Caveat",weight:600,slant:7,jitter:1.6,label:"Neat notes"},
+ casual:{family:"Shadows Into Light Two",weight:400,slant:3,jitter:3.2,label:"Casual"},
+ exam:{family:"Patrick Hand",weight:400,slant:1,jitter:0.9,label:"Exam sheet"}
+};
+function hwSetStatus(msg,isErr){
+ var el=$("#hwStatus");el.textContent=msg;el.className="hw-status"+(isErr?" err":"");
 }
-$("#hwTitle").addEventListener("input",renderPaper);
-$("#hwText").addEventListener("input",renderPaper);
+function hwSampleStatus(msg,isErr){
+ var el=$("#hwSampleStatus");el.textContent=msg;el.className="hw-status"+(isErr?" err":"");
+}
+function currentStyle(){
+ if(hwStyle==="mine"&&hwFeatures){
+  return {family:hwFeatures.fontFamily,weight:hwFeatures.fontWeight,
+   slant:hwFeatures.slantDeg,jitter:hwFeatures.jitter,
+   sizeScale:hwFeatures.sizeScale,stroke:hwFeatures.strokePx,label:"My handwriting"};
+ }
+ var base=HW_FONTS[hwStyle]||HW_FONTS.neat;
+ return {family:base.family,weight:base.weight,slant:base.slant,jitter:base.jitter,
+  sizeScale:1,stroke:hwFeatures?hwFeatures.strokePx:2.4,label:base.label};
+}
+function seededRand(seed){
+ var a=seed>>>0;
+ return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+}
+function hashStr(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+
+function renderSheet(){
+ var canvas=$("#paperCanvas");if(!canvas)return;
+ var st=currentStyle();
+ var W=1240,marginX=150,maxW=W-marginX-110;
+ var titleSize=Math.round(64*st.sizeScale),bodySize=Math.round(52*st.sizeScale);
+ var lineH=Math.round(bodySize*1.3);
+ var ctx=canvas.getContext("2d");
+ function fontStr(size){return st.weight+" "+size+"px \""+st.family+"\", Caveat, cursive"}
+ function wrap(text,size){
+  ctx.font=fontStr(size);var out=[];
+  String(text||"").split("\n").forEach(function(para){
+   if(!para.trim()){out.push("");return}
+   var words=para.split(/\s+/),line="";
+   words.forEach(function(w){
+    var test=line?line+" "+w:w;
+    if(ctx.measureText(test).width>maxW&&line){out.push(line);line=w}else line=test;
+   });
+   out.push(line);
+  });
+  return out;
+ }
+ var titleLines=wrap($("#hwTitle").value,titleSize).filter(function(l){return l.trim()});
+ var bodyLines=wrap($("#hwText").value,bodySize);
+ var top=170;
+ var needed=top+titleLines.length*lineH+Math.round(lineH*0.45)+bodyLines.length*lineH+170;
+ var H=Math.max(1600,needed);
+ if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+ /* paper */
+ var grad=ctx.createLinearGradient(0,0,W,H);
+ grad.addColorStop(0,"#fffdf4");grad.addColorStop(1,"#f8f1dc");
+ ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ /* ruled lines aligned under each text baseline */
+ ctx.strokeStyle="#c3d4f2";ctx.lineWidth=2;
+ for(var y=top+10;y<H-70;y+=lineH){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ ctx.strokeStyle="rgba(255,90,90,.5)";ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(110,0);ctx.lineTo(110,H);ctx.stroke();
+ var rand=seededRand(hashStr($("#hwTitle").value+"|"+$("#hwText").value+"|"+st.family+"|"+ink));
+ var slantRad=st.slant*Math.PI/180;
+ function drawLine(text,baseline,size,weight){
+  if(!text.trim())return;
+  var rot=(rand()-0.5)*0.016*(1+st.jitter*0.35);      /* slight rotation per line */
+  var jx=(rand()-0.5)*st.jitter*2.4, jy=(rand()-0.5)*st.jitter*1.7;
+  ctx.save();
+  ctx.translate(marginX+jx,baseline+jy);
+  ctx.rotate(rot);
+  ctx.transform(1,0,-Math.tan(slantRad),1,0,0);       /* handwriting slant */
+  ctx.font=weight+" "+size+"px \""+st.family+"\", Caveat, cursive";
+  ctx.textBaseline="alphabetic";
+  var x=0;
+  text.split(" ").forEach(function(word,wi){
+   var wy=(rand()-0.5)*st.jitter*1.5;                  /* per-word baseline jitter */
+   ctx.globalAlpha=0.86+rand()*0.14;                   /* ink pressure variation */
+   ctx.fillStyle=ink;
+   ctx.fillText(word,x,wy);
+   if(st.stroke>=3.6){                                 /* bold stroke from sample */
+    ctx.globalAlpha*=0.4;ctx.strokeStyle=ink;ctx.lineWidth=1.1;
+    ctx.strokeText(word,x,wy);
+   }
+   x+=ctx.measureText(word+" ").width;
+  });
+  ctx.restore();
+ }
+ var yy=top;
+ titleLines.forEach(function(l){drawLine(l,yy,titleSize,Math.max(st.weight,600));yy+=lineH});
+ yy+=Math.round(lineH*0.45);
+ bodyLines.forEach(function(l){drawLine(l,yy,bodySize,st.weight);yy+=lineH});
+ /* signature */
+ ctx.save();
+ ctx.translate(W-150,H-96);ctx.rotate(-0.012);
+ ctx.transform(1,0,-Math.tan(slantRad),1,0,0);
+ ctx.font=st.weight+" 44px \""+st.family+"\", Caveat, cursive";
+ ctx.fillStyle="#8a7f63";ctx.globalAlpha=0.95;ctx.textAlign="right";
+ ctx.fillText("— written by LUMI, in your hand ✦",0,0);
+ ctx.restore();
+ canvas.setAttribute("aria-label","Handwritten sheet: "+($("#hwTitle").value||"untitled")+", style "+st.label+", ink "+ink);
+ return canvas;
+}
+window.__lumiRenderSheet=renderSheet;
+var hwRenderTimer=null;
+function scheduleRender(){
+ clearTimeout(hwRenderTimer);
+ hwRenderTimer=setTimeout(function(){
+  var st=currentStyle();
+  var loads=[document.fonts.load(st.weight+" 52px \""+st.family+"\""),
+             document.fonts.load("600 52px Caveat")];
+  Promise.all(loads).then(renderSheet).catch(renderSheet);
+ },90);
+}
+$("#hwTitle").addEventListener("input",scheduleRender);
+$("#hwText").addEventListener("input",scheduleRender);
 $("#styleSeg").addEventListener("click",function(e){
- var b=e.target.closest("[data-style]");if(!b)return;
+ var b=e.target.closest("[data-style]");if(!b||b.disabled)return;
  $$("#styleSeg button").forEach(function(x){x.classList.remove("active")});b.classList.add("active");
- $("#paper").className="paper "+b.dataset.style;
+ hwStyle=b.dataset.style;scheduleRender();
 });
 $("#inkSwatches").addEventListener("click",function(e){
- var b=e.target.closest("[data-ink]");if(!b)return;
+ var b=e.target.closest("[data-ink]");if(!b||!b.dataset.ink)return;
  $$("#inkSwatches .swatch").forEach(function(x){x.classList.remove("active")});b.classList.add("active");
- ink=b.dataset.ink;renderPaper();
+ ink=b.dataset.ink;scheduleRender();
 });
-renderPaper();
+$("#hwUseAnswer").addEventListener("click",function(){
+ if(lastLumiAnswer)sendToHandwriting(lastLumiAnswer);
+});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(renderSheet);
+renderSheet();
 
-$("#hwDownload").addEventListener("click",function(){
- var btn=this;btn.textContent="Writing… ✍️";
- document.fonts.load('700 54px Caveat').then(function(){return document.fonts.load('600 44px Caveat')}).then(function(){
-  var W=1240,H=1600,c=document.createElement("canvas");c.width=W;c.height=H;
-  var x=c.getContext("2d");
-  x.fillStyle="#fdfaf0";x.fillRect(0,0,W,H);
-  x.strokeStyle="#cfdcf2";x.lineWidth=2;
-  for(var y=150;y<H-60;y+=64){x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke()}
-  x.strokeStyle="rgba(255,90,90,.5)";x.lineWidth=3;
-  x.beginPath();x.moveTo(110,0);x.lineTo(110,H);x.stroke();
-  x.fillStyle=ink;x.textBaseline="alphabetic";
-  function wrap(text,font,maxW){
-   x.font=font;var out=[];
-   text.split("\n").forEach(function(para){
-    var words=para.split(/\s+/),line="";
-    words.forEach(function(w){
-     var test=line?line+" "+w:w;
-     if(x.measureText(test).width>maxW&&line){out.push(line);line=w}else line=test;
-    });
-    out.push(line);
-   });return out;
+/* --- analyse an uploaded handwritten sample on canvas --- */
+function rgbToHex(r,g,b){
+ function h(v){v=Math.max(0,Math.min(255,Math.round(v)));return (v<16?"0":"")+v.toString(16)}
+ return "#"+h(r)+h(g)+h(b);
+}
+function median(arr){
+ if(!arr.length)return 0;
+ var a=arr.slice().sort(function(x,y){return x-y});
+ return a[Math.floor(a.length/2)];
+}
+function otsuThreshold(gray){
+ var hist=new Array(256).fill(0),i;
+ for(i=0;i<gray.length;i++)hist[gray[i]]++;
+ var total=gray.length,sum=0;
+ for(i=0;i<256;i++)sum+=i*hist[i];
+ var sumB=0,wB=0,maxVar=-1,threshold=127;
+ for(i=0;i<256;i++){
+  wB+=hist[i];if(!wB)continue;
+  var wF=total-wB;if(!wF)break;
+  sumB+=i*hist[i];
+  var mB=sumB/wB,mF=(sum-sumB)/wF;
+  var between=wB*wF*(mB-mF)*(mB-mF);
+  if(between>maxVar){maxVar=between;threshold=i}
+ }
+ return threshold;
+}
+function analyseSample(img,name){
+ var maxDim=900,scale=Math.min(1,maxDim/Math.max(img.naturalWidth,img.naturalHeight));
+ var w=Math.max(2,Math.round(img.naturalWidth*scale)),h=Math.max(2,Math.round(img.naturalHeight*scale));
+ var work=document.createElement("canvas");work.width=w;work.height=h;
+ var wctx=work.getContext("2d",{willReadFrequently:true});
+ wctx.fillStyle="#ffffff";wctx.fillRect(0,0,w,h);
+ wctx.drawImage(img,0,0,w,h);
+ var data=wctx.getImageData(0,0,w,h).data;
+ var gray=new Uint8ClampedArray(w*h),i,x,y;
+ for(i=0;i<w*h;i++){
+  gray[i]=Math.round(0.299*data[i*4]+0.587*data[i*4+1]+0.114*data[i*4+2]);
+ }
+ var threshold=otsuThreshold(gray);
+ var inkCount=0;
+ for(i=0;i<gray.length;i++)if(gray[i]<threshold)inkCount++;
+ var inverted=false;
+ if(inkCount>gray.length*0.55){inverted=true;inkCount=gray.length-inkCount}
+ function isInk(idx){return inverted?gray[idx]>=threshold:gray[idx]<threshold}
+ var coverage=inkCount/gray.length;
+ if(coverage<0.0015)throw new Error("I couldn't find handwriting ink in that image — try a clearer, closer photo of a written page.");
+ if(coverage>0.6)throw new Error("That image looks mostly dark — try a photo of dark ink on light paper, in good light.");
+ /* sampled ink colour: average of the darkest ink pixels */
+ var rSum=0,gSum=0,bSum=0,nDark=0,darkCut=inverted?255-(255-threshold)*0.6:threshold*0.75;
+ for(i=0;i<gray.length;i++){
+  var dark=inverted?gray[i]>darkCut:gray[i]<darkCut;
+  if(isInk(i)&&dark){rSum+=data[i*4];gSum+=data[i*4+1];bSum+=data[i*4+2];nDark++}
+ }
+ if(!nDark){for(i=0;i<gray.length;i++)if(isInk(i)){rSum+=data[i*4];gSum+=data[i*4+1];bSum+=data[i*4+2];nDark++}}
+ var ir=rSum/nDark,ig=gSum/nDark,ib=bSum/nDark;
+ var lum=0.299*ir+0.587*ig+0.114*ib;
+ if(lum>130){var f=130/lum;ir*=f;ig*=f;ib*=f}   /* keep ink readable on paper */
+ var inkHex=rgbToHex(ir,ig,ib);
+ /* stroke width: median ink run length, horizontally and vertically */
+ var runsH=[],runsV=[];
+ for(y=0;y<h;y++){var run=0;for(x=0;x<w;x++){if(isInk(y*w+x))run++;else{if(run>=1&&run<=28)runsH.push(run);run=0}}}
+ for(x=0;x<w;x++){var run2=0;for(y=0;y<h;y++){if(isInk(y*w+x))run2++;else{if(run2>=1&&run2<=28)runsV.push(run2);run2=0}}}
+ var strokePx=Math.max(1,Math.min(median(runsH)||2,median(runsV)||2));
+ /* letter height: median height of ink row-bands (text lines) */
+ var rowInk=new Array(h).fill(0);
+ for(y=0;y<h;y++)for(x=0;x<w;x++)if(isInk(y*w+x))rowInk[y]++;
+ var bandRanges=[],bandStart=-1,gap=0;
+ for(y=0;y<h;y++){
+  if(rowInk[y]>Math.max(2,w*0.004)){if(bandStart<0)bandStart=y;gap=0}
+  else if(bandStart>=0){gap++;if(gap>4){bandRanges.push([bandStart,y-gap]);bandStart=-1;gap=0}}
+ }
+ if(bandStart>=0)bandRanges.push([bandStart,h-1]);
+ bandRanges=bandRanges.filter(function(b){return b[1]-b[0]+1>=6&&b[1]-b[0]+1<h*0.3});
+ var bands=bandRanges.map(function(b){return b[1]-b[0]+1});
+ var letterH=bands.length?median(bands):Math.round(h*0.06);
+ /* each row's text-line centre, so slant correction is per line,
+    not smeared across the whole page height */
+ var rowCenter=new Array(h);
+ for(y=0;y<h;y++){
+  var bestC=h/2,bestD=1e9;
+  bandRanges.forEach(function(b){var c=(b[0]+b[1])/2,d=Math.abs(y-c);if(d<bestD){bestD=d;bestC=c}});
+  rowCenter[y]=bestC;
+ }
+ /* slant: shear that maximises column-projection sharpness */
+ /* slant points: only short horizontal runs = vertical-ish strokes,
+    so horizontal strokes and ruled lines don't flatten the estimate */
+ var pts=[],maxRun=Math.max(6,strokePx*2.6);
+ /* exclude printed margin/ruled lines: columns or rows that are mostly ink */
+ var colInk=new Array(w).fill(0);
+ for(y=0;y<h;y++)for(x=0;x<w;x++)if(isInk(y*w+x))colInk[x]++;
+ for(y=0;y<h;y++){
+  if(rowInk[y]>w*0.5)continue;
+  var rx=0;
+  while(rx<w){
+   if(!isInk(y*w+rx)||colInk[rx]>h*0.5){rx++;continue}
+   var start=rx;while(rx<w&&isInk(y*w+rx)&&colInk[rx]<=h*0.5)rx++;
+   if(rx-start<=maxRun)for(var px=start;px<rx;px++)pts.push([px,y,rowCenter[y]]);
   }
-  var yy=140;
-  wrap($("#hwTitle").value,'700 62px Caveat',W-220).forEach(function(l){x.font='700 62px Caveat';x.fillText(l,150,yy);yy+=64});
-  yy+=10;
-  wrap($("#hwText").value,'600 50px Caveat',W-220).forEach(function(l){x.font='600 50px Caveat';x.fillText(l,150,yy);yy+=64});
-  x.font='600 44px Caveat';x.fillStyle="#8a7f63";
-  var sign="— written by LUMI, in your hand ✦";
-  x.fillText(sign,W-150-x.measureText(sign).width,H-90);
-  var a=document.createElement("a");a.download="lumi-handwritten-sheet.png";a.href=c.toDataURL("image/png");a.click();
-  btn.textContent="⬇ Download handwritten sheet";
+ }
+ if(pts.length>20000){var sampled=[];var stp=pts.length/20000;
+  for(var pi=0;pi<pts.length;pi+=stp)sampled.push(pts[Math.floor(pi)]);pts=sampled}
+ if(pts.length<40){pts=[];for(y=0;y<h;y++)for(x=0;x<w;x++)if(isInk(y*w+x))pts.push([x,y,rowCenter[y]])}
+ function slantScore(deg){
+  var t=Math.tan(deg*Math.PI/180),bins={},score=0;
+  for(var k=0;k<pts.length;k++){
+   var cx=Math.round((pts[k][0]+t*(pts[k][1]-pts[k][2]))/2);
+   bins[cx]=(bins[cx]||0)+1;
+  }
+  for(var key in bins)score+=bins[key]*bins[key];
+  return score;
+ }
+ var bestDeg=0,bestScore=-1,deg;
+ for(deg=-25;deg<=25;deg+=2.5){var sc=slantScore(deg);if(sc>bestScore){bestScore=sc;bestDeg=deg}}
+ for(deg=bestDeg-2;deg<=bestDeg+2;deg+=0.5){var sc2=slantScore(deg);if(sc2>bestScore){bestScore=sc2;bestDeg=deg}}
+ var slantDeg=Math.round(bestDeg*10)/10;
+ /* map extracted features to a rendering style */
+ var strokeRatio=strokePx/Math.max(8,letterH);
+ var fontFamily,fontWeight;
+ if(strokePx>=4.2||strokeRatio>0.17){fontFamily="Kalam";fontWeight=700}
+ else if(slantDeg>=11){fontFamily="Caveat";fontWeight=700}
+ else if(slantDeg<=-6){fontFamily="Shadows Into Light Two";fontWeight=400}
+ else if(coverage<0.035&&Math.abs(slantDeg)<5){fontFamily="Patrick Hand";fontWeight=400}
+ else{fontFamily="Caveat";fontWeight=strokePx>=3?700:600}
+ var sizeScale=Math.max(0.88,Math.min(1.14,0.82+(letterH/Math.max(1,h))*2.2));
+ var jitter=Math.max(1.1,Math.min(4,1.2+Math.abs(slantDeg)*0.09+coverage*14));
+ var features={name:name,inkHex:inkHex,slantDeg:slantDeg,strokePx:Math.round(strokePx*10)/10,
+  letterH:letterH,coverage:coverage,fontFamily:fontFamily,fontWeight:fontWeight,
+  sizeScale:Math.round(sizeScale*100)/100,jitter:Math.round(jitter*10)/10,threshold:threshold};
+ /* previews: grayscale + thresholded ink */
+ [["sampleGray",false],["sampleThresh",true]].forEach(function(pair){
+  var c=document.getElementById(pair[0]);
+  c.width=w;c.height=h;
+  var cctx=c.getContext("2d"),out=cctx.createImageData(w,h);
+  for(var j=0;j<w*h;j++){
+   if(pair[1]){
+    if(isInk(j)){out.data[j*4]=ir;out.data[j*4+1]=ig;out.data[j*4+2]=ib}
+    else{out.data[j*4]=253;out.data[j*4+1]=250;out.data[j*4+2]=240}
+   }else{out.data[j*4]=out.data[j*4+1]=out.data[j*4+2]=gray[j]}
+   out.data[j*4+3]=255;
+  }
+  cctx.putImageData(out,0,0);
+ });
+ return features;
+}
+function showFeatures(f){
+ hwFeatures=f;ink=f.inkHex;hwStyle="mine";
+ var mineBtn=$("#styleSeg [data-style='mine']");
+ mineBtn.disabled=false;
+ $$("#styleSeg button").forEach(function(x){x.classList.toggle("active",x===mineBtn)});
+ var sampled=$("#sampledInk");
+ sampled.style.display="";sampled.style.background=f.inkHex;sampled.dataset.ink=f.inkHex;
+ $$("#inkSwatches .swatch").forEach(function(x){x.classList.toggle("active",x===sampled)});
+ var strokeWord=f.strokePx>=4.2?"bold stroke":f.strokePx>=2.8?"medium stroke":"fine stroke";
+ var slantWord=f.slantDeg>=6?"leans right":f.slantDeg<=-6?"leans left":"nearly upright";
+ $("#styleReport").innerHTML=
+  '<span><i style="background:'+f.inkHex+'"></i>Ink sampled '+f.inkHex+"</span>"+
+  "<span>↗ Slant "+f.slantDeg+"° · "+slantWord+"</span>"+
+  "<span>✒ "+strokeWord+" · "+f.strokePx+"px</span>"+
+  "<span>🔤 Letter height ~"+f.letterH+"px</span>"+
+  "<span>✦ Matched font: "+esc(f.fontFamily)+"</span>";
+ $("#styleReport").classList.add("show");
+ $("#sampleGrid").classList.add("show");
+ hwSampleStatus("✓ Learned your hand from “"+f.name+"” — grayscale → threshold ("+f.threshold+") → slant, stroke & ink extracted. Your sheet now writes in your style.");
+ scheduleRender();
+}
+function processSampleBlob(blob,name){
+ if(!blob||!/^image\//.test(blob.type||"")){
+  hwSampleStatus("⚠ That doesn't look like an image — upload a JPG or PNG photo of your handwritten notes.",true);return;
+ }
+ if(blob.size>15*1024*1024){hwSampleStatus("⚠ Image is over 15 MB — try a smaller photo.",true);return}
+ hwSampleStatus("Reading your handwriting… grayscale → threshold → extracting slant, stroke & ink 🔍");
+ var url=URL.createObjectURL(blob);
+ var img=new Image();
+ img.onload=function(){
+  try{
+   $("#sampleOriginal").src=url;
+   var features=analyseSample(img,name);
+   showFeatures(features);
+  }catch(err){
+   hwSampleStatus("⚠ "+(err&&err.message?err.message:"Could not analyse that image — try a clearer photo."),true);
+  }
+ };
+ img.onerror=function(){URL.revokeObjectURL(url);hwSampleStatus("⚠ Couldn't open that image — try a JPG or PNG photo.",true)};
+ img.src=url;
+}
+(function(){
+ var drop=$("#hwDrop"),input=$("#hwFile");
+ drop.addEventListener("click",function(){input.click()});
+ drop.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();input.click()}});
+ input.addEventListener("change",function(){
+  if(input.files&&input.files[0])processSampleBlob(input.files[0],input.files[0].name);
+  input.value="";
+ });
+ ["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("drag")})});
+ ["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("drag")})});
+ drop.addEventListener("drop",function(e){
+  var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(f)processSampleBlob(f,f.name);
+ });
+ $("#hwDemoSample").addEventListener("click",function(){
+  hwSampleStatus("Creating a demo handwritten sample…");
+  document.fonts.load('700 56px Caveat').then(function(){
+   var c=document.createElement("canvas");c.width=1000;c.height=620;
+   var x=c.getContext("2d");
+   x.fillStyle="#fffdf6";x.fillRect(0,0,1000,620);
+   x.strokeStyle="#d5e0f5";x.lineWidth=2;
+   for(var ly=120;ly<620;ly+=78){x.beginPath();x.moveTo(0,ly);x.lineTo(1000,ly);x.stroke()}
+   x.strokeStyle="rgba(255,90,90,.45)";x.beginPath();x.moveTo(80,0);x.lineTo(80,620);x.stroke();
+   var lines=["Physics revision — Newton's laws","F = m a, friction f = μ N","Always draw the free-body diagram first!","Work done W = F · d cos θ","Energy can neither be created nor destroyed."];
+   x.fillStyle="#23348f";x.textBaseline="alphabetic";
+   lines.forEach(function(line,i){
+    x.save();x.translate(120,108+i*78);x.rotate(-0.008+i*0.004);
+    x.transform(1,0,-Math.tan(13*Math.PI/180),1,0,0);
+    x.font="700 54px Caveat, cursive";x.globalAlpha=0.92;
+    x.fillText(line,0,0);x.restore();
+   });
+   c.toBlob(function(blob){
+    if(blob)processSampleBlob(blob,"demo-handwritten-sample.png");
+    else hwSampleStatus("⚠ Couldn't create the demo sample in this browser.",true);
+   },"image/png");
+  }).catch(function(){hwSampleStatus("⚠ Couldn't load the handwriting font for the demo sample.",true)});
+ });
+})();
+
+/* download the canvas sheet as PNG */
+$("#hwDownload").addEventListener("click",function(){
+ var btn=this,original=btn.textContent;
+ btn.disabled=true;btn.textContent="Writing your sheet… ✍️";
+ var st=currentStyle();
+ Promise.all([document.fonts.load(st.weight+" 52px \""+st.family+"\""),
+              document.fonts.load("600 52px Caveat")]).catch(function(){}).then(function(){
+  var canvas=renderSheet();
+  function finish(ok){
+   btn.disabled=false;btn.textContent=original;
+   if(ok)hwSetStatus("✓ Downloaded lumi-handwritten-sheet.png ("+canvas.width+"×"+canvas.height+" PNG) — "+st.label.toLowerCase()+", ink "+ink+".");
+   else hwSetStatus("⚠ Download was blocked by the browser — long-press / right-click the sheet to save it as an image.",true);
+  }
+  if(canvas.toBlob){
+   canvas.toBlob(function(blob){
+    if(!blob){finish(false);return}
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.download="lumi-handwritten-sheet.png";a.href=url;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},4000);
+    finish(true);
+   },"image/png");
+  }else{
+   try{
+    var a2=document.createElement("a");
+    a2.download="lumi-handwritten-sheet.png";a2.href=canvas.toDataURL("image/png");
+    document.body.appendChild(a2);a2.click();a2.remove();finish(true);
+   }catch(e){finish(false)}
+  }
  });
 });
 
